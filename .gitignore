@@ -20,3 +20,6 @@ Thumbs.db
 # Project outputs
 qrs/
 salida/
+
+# Local branch phone numbers (never commit)
+/phones.json

@@ -23,7 +23,7 @@ La miniweb es un sitio estático en la raíz del repositorio:
 3. Ingresá el teléfono de WhatsApp y elegí **Generar imagen**.
 4. Descargá el PNG del afiche.
 
-Se aceptan formatos como `299 608-1010`, `0299 15-608-1010` y `+54 9 299 608-1010`. La web quita separadores y prefijos nacionales/internacionales, admite el `15` doméstico y genera el destino móvil argentino `549...`. El QR se coloca sobre la plantilla original de 3508 × 4961 píxeles, en la posición definida por `QR_BOX` en `app.js` (x: 2225, y: 4457, tamaño: 450 × 450). El mensaje prellenado se define en la constante `MESSAGE` de ese archivo.
+Se aceptan formatos nacionales e internacionales; por ejemplo, `AAA XXX‑XXXX` (formato ilustrativo). La web quita separadores y prefijos nacionales/internacionales, admite el `15` doméstico y genera el destino móvil argentino `549...`. El QR se coloca sobre la plantilla original de 3508 × 4961 píxeles, en la posición definida por `QR_BOX` en `app.js` (x: 2225, y: 4457, tamaño: 450 × 450). El mensaje prellenado se define en la constante `MESSAGE` de ese archivo.
 
 La generación y composición ocurren en el navegador: el sitio no guarda ni envía el número a un backend. El número queda codificado en el QR para que WhatsApp sepa a qué teléfono escribir. La miniweb carga la librería QRCode.js 1.0.0 desde cdnjs, por lo que necesita conexión a internet para generar el código.
 
@@ -38,12 +38,12 @@ La generación y composición ocurren en el navegador: el sitio no guarda ni env
 
 ### Preparar teléfonos
 
-Editá `phones.json` como un objeto con el código de sucursal como clave y su teléfono como valor:
+Creá `phones.json` solo en tu equipo. Git lo ignora: no lo subas al repositorio. Usá el código de sucursal como clave y el teléfono autorizado como valor. El siguiente contenido es solo un ejemplo de estructura:
 
 ```json
 {
-  "375": "2996081010",
-  "376": "011 1234-5678"
+  "375": "REEMPLAZAR_POR_TELEFONO_AUTORIZADO",
+  "376": "REEMPLAZAR_POR_TELEFONO_AUTORIZADO"
 }
 ```
 
