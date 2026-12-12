@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#262626">
+    <title>Generá tu QR de WhatsApp | Estancias La Anónima</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="intro">
+        <p class="eyebrow">Estancias La Anónima</p>
+        <h1>Tu pedido, <span>a un QR</span></h1>
+        <p class="description">Ingresá un teléfono argentino y descargá el afiche con un acceso directo a WhatsApp.</p>
+      </header>
+
+      <section class="generator" aria-labelledby="form-title">
+        <div class="form-panel">
+          <div class="section-number" aria-hidden="true">01</div>
+          <h2 id="form-title">¿A qué número escribimos?</h2>
+          <p class="hint">Aceptamos formatos como <strong>299 608-1010</strong>, <strong>0299 15-608-1010</strong> o <strong>+54 9 299 608-1010</strong>.</p>
+
+          <form id="qr-form" novalidate>
+            <label for="phone">Teléfono de WhatsApp</label>
+            <div class="phone-field">
+              <span aria-hidden="true">🇦🇷 <span>+54</span></span>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                placeholder="299 608-1010"
+                aria-describedby="phone-error privacy-note"
+                required
+              >
+            </div>
+            <p class="error" id="phone-error" role="alert" hidden></p>
+            <p class="privacy" id="privacy-note">Tu número se procesa en este navegador; no se guarda ni se envía a nuestros servidores.</p>
+            <button type="submit" id="generate-button">
+              <span>Generar imagen</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+
+          <p class="message-note"><span aria-hidden="true">↳</span> El QR abre WhatsApp con el mensaje: “Hola, quisiera pedir un costillar.”</p>
+        </div>
+
+        <div class="result-panel" id="result-panel" aria-live="polite">
+          <div class="result-empty" id="result-empty">
+            <span class="qr-mark" aria-hidden="true"></span>
+            <p>La imagen lista para descargar<br>va a aparecer acá.</p>
+          </div>
+          <div class="result-ready" id="result-ready" hidden>
+            <p class="result-label">Tu afiche está listo</p>
+            <img id="result-image" alt="Afiche de Costillar entero con código QR de WhatsApp">
+            <a class="download-button" id="download-link" download="afiche-whatsapp.png">
+              Descargar imagen <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <footer>El código QR se genera en tu dispositivo. No compartimos ni almacenamos el teléfono ingresado.</footer>
+    </main>
+
+    <div id="qr-renderer" aria-hidden="true"></div>
+  </body>
+</html>
