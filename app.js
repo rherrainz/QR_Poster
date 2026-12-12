@@ -1,7 +1,7 @@
 "use strict";
 
 const MESSAGE = "Hola, quisiera pedir un costillar.";
-const TEMPLATE_URL = "../plantilla.png";
+const TEMPLATE_URL = "plantilla.png";
 const QR_BOX = { x: 2225, y: 4457, width: 450, height: 450 };
 
 const form = document.querySelector("#qr-form");

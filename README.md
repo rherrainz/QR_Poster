@@ -1,49 +1,90 @@
-# Generador de Códigos QR
+# Generador de códigos QR para WhatsApp
 
-Herramienta para generar códigos QR con números de teléfono de sucursales y combinarlos en un PDF.
+Este proyecto genera códigos QR que abren una conversación de WhatsApp con el mensaje **“Hola, quisiera pedir un costillar.”**. Incluye una miniweb para generar y descargar un afiche individual y herramientas Python para generar QRs de varias sucursales y reunirlos en un PDF.
 
-## Instrucciones de uso
+## Miniweb
 
-### 1. Configurar teléfonos de sucursales
+La miniweb es un sitio estático en la raíz del repositorio:
 
-Edita el archivo `phones.json` e ingresa los números de teléfono de cada sucursal:
+- `index.html`: formulario y resultado/descarga.
+- `styles.css`: estilos adaptables a dispositivos móviles y escritorio.
+- `app.js`: valida y normaliza el teléfono, genera el enlace de WhatsApp y compone la imagen.
+- `plantilla.png`: afiche base donde se inserta el QR.
+
+### Uso
+
+1. Abrí el sitio publicado en GitHub Pages o, para probarlo localmente, ejecutá desde la raíz del repositorio:
+
+   ```bash
+   python -m http.server 8000
+   ```
+
+2. Visitá `http://localhost:8000/`.
+3. Ingresá el teléfono de WhatsApp y elegí **Generar imagen**.
+4. Descargá el PNG del afiche.
+
+Se aceptan formatos como `299 608-1010`, `0299 15-608-1010` y `+54 9 299 608-1010`. La web quita separadores y prefijos nacionales/internacionales, admite el `15` doméstico y genera el destino móvil argentino `549...`. El QR se coloca sobre la plantilla original de 3508 × 4961 píxeles, en la posición definida por `QR_BOX` en `app.js` (x: 2225, y: 4457, tamaño: 450 × 450). El mensaje prellenado se define en la constante `MESSAGE` de ese archivo.
+
+La generación y composición ocurren en el navegador: el sitio no guarda ni envía el número a un backend. El número queda codificado en el QR para que WhatsApp sepa a qué teléfono escribir. La miniweb carga la librería QRCode.js 1.0.0 desde cdnjs, por lo que necesita conexión a internet para generar el código.
+
+### Publicar con GitHub Pages
+
+1. Confirmá que `index.html`, `styles.css`, `app.js` y `plantilla.png` estén en la raíz del repositorio.
+2. En GitHub, abrí **Settings → Pages**.
+3. En **Build and deployment**, seleccioná **Deploy from a branch**, elegí la rama publicada y la carpeta **/(root)**.
+4. Guardá los cambios y esperá a que termine el despliegue. GitHub mostrará la URL del sitio en esa misma sección.
+
+## Generadores Python
+
+### Preparar teléfonos
+
+Editá `phones.json` como un objeto con el código de sucursal como clave y su teléfono como valor:
 
 ```json
 {
-  "sucursal_1": "+54911234567",
-  "sucursal_2": "+54912345678",
-  ...
+  "375": "2996081010",
+  "376": "011 1234-5678"
 }
 ```
 
-### 2. Generar códigos QR
+Los teléfonos para `batch.py --ar-mobile` pueden incluir separadores y prefijos nacionales `0`/`15`; no incluyas el código de país `54` en esos valores.
 
-Ejecuta el siguiente comando para generar los códigos QR:
+### Instalar dependencias
+
+Desde la raíz del repositorio:
 
 ```bash
-python batch.py --text "Hola, quisiera pedir un costillar." --outdir qrs
+python -m pip install --upgrade pillow "qrcode[pil]"
 ```
 
-Esto creará códigos QR con el texto especificado en la carpeta `qrs/`.
+### Generar QRs
 
-### 3. Componer PDF
+`batch.py` crea un QR por sucursal en `qrs/`. Para normalizar números móviles argentinos:
 
-Finalmente, ejecuta este comando para combinar todos los códigos QR en un PDF:
+```bash
+python batch.py --text "Hola, quisiera pedir un costillar." --outdir qrs --ar-mobile
+```
+
+Opciones útiles:
+
+- `--json`: archivo de teléfonos (por defecto `phones.json`).
+- `--outdir`: carpeta de QRs generados (por defecto `qrs`).
+- `--suc`: genera únicamente la sucursal indicada, por ejemplo `--suc 375`.
+- `--country`: código de país sin `+` (por defecto `54`).
+- `--ar-mobile`: convierte el número argentino al formato móvil de WhatsApp `549...`, quitando `0` y `15` cuando corresponda.
+
+`index.py` es el generador individual anterior: recibe una sucursal existente en `phones.json` y escribe un QR PNG. Anteponé `--country` (por defecto `54`) al teléfono configurado:
+
+```bash
+python index.py --suc 375 --text "Hola, quisiera pedir un costillar." --out whatsapp_qr.png
+```
+
+### Componer afiches y PDF
+
+Después de generar los QRs con `batch.py`, ejecutá:
 
 ```bash
 python compose_qr_pdf.py
 ```
 
-El archivo PDF generado estará disponible en la carpeta `salida/`.
-
-## Miniweb
-
-La carpeta `web/` contiene una versión web para generar un afiche individual desde un teléfono argentino. La miniweb compone el QR sobre `plantilla.png` en el navegador y permite descargar la imagen PNG.
-
-Para probarla localmente, desde la raíz del proyecto ejecuta:
-
-```bash
-python -m http.server 8000
-```
-
-Luego abre `http://localhost:8000/web/`. Se requiere conexión a internet para cargar la librería de generación de QR.
+El script usa `plantilla.png`, coloca cada QR en la posición configurada en `compose_qr_pdf.py` y rotula la sucursal. Guarda un PNG por sucursal y el PDF multipágina en `salida/` (por ejemplo, `salida/final_qr_375.png` y `salida/fichas_qr.pdf`). Los QRs de entrada deben estar en `qrs/` y nombrarse como `qr_375.png`.
